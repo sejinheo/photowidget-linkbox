@@ -1,13 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
-import { sampleLinks } from '../../src/lib/sampleData'
+import { fakeLinks } from '../fixtures'
 import { DEV_WORDS, makeStore, renderAt } from '../helpers'
 
-beforeEach(() => localStorage.clear())
 
 async function homeWithSamples() {
   const store = makeStore()
-  await store.addLinks(sampleLinks(Date.now()))
+  await store.addLinks(fakeLinks(Date.now()))
   const view = renderAt('/', store)
   await screen.findByText('링크 6개')
   return { ...view, store }
@@ -33,7 +32,7 @@ describe('홈 - 상태', () => {
 
   it('저장소 오류가 나면 쉬운 말과 다시 시도 버튼을 보여주고, 누르면 다시 불러온다', async () => {
     const store = makeStore()
-    await store.addLinks(sampleLinks(Date.now()))
+    await store.addLinks(fakeLinks(Date.now()))
     vi.spyOn(store, 'listLinks').mockRejectedValueOnce(new Error('boom'))
     const { user } = renderAt('/', store)
     const alert = await screen.findByRole('alert')
@@ -86,9 +85,21 @@ describe('홈 - 목록', () => {
     await user.type(box, '도토리')
     expect(cards()).toHaveLength(2)
 
+    // 링크 글자로는 찾지 않는다
     await user.clear(box)
     await user.type(box, 'contentId=9104')
-    expect(cards()).toHaveLength(1)
+    expect(screen.getByText('찾는 링크가 없어요')).toBeInTheDocument()
+  })
+
+  it('검색창 안내 문구는 "친구, 메모로 찾기"', async () => {
+    await homeWithSamples()
+    expect(screen.getByPlaceholderText('친구, 메모로 찾기')).toBeInTheDocument()
+  })
+
+  it('카드에는 링크 주소 글자가 보이지 않고 열기 버튼만 있다', async () => {
+    await homeWithSamples()
+    expect(document.body.textContent).not.toMatch(/photowidget\.net|contentId|type=/)
+    expect(screen.getAllByRole('link', { name: /링크 열기$/ })).toHaveLength(6)
   })
 
   it('검색 결과가 없으면 쉬운 안내를 보여주고, 모두 보기로 되돌린다', async () => {

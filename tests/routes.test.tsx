@@ -1,8 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderAt } from './helpers'
 
-beforeEach(() => localStorage.clear())
 
 describe('화면 주소', () => {
   it('/ 는 홈 화면을 연다', async () => {

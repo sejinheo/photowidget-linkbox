@@ -74,8 +74,7 @@ export default function LinkCard({ item, friends, onUpdate, onAskDelete }: Props
     <li className={cardClass}>
       <p className="text-lg font-bold">{owner}</p>
       {item.memo.trim() !== '' && <p className="mt-1 text-gray-800">{item.memo}</p>}
-      <p className="mt-2 text-sm text-gray-500">{item.url}</p>
-      <p className="mt-1 text-sm text-gray-500">{formatSavedDate(item.createdAt)}에 저장</p>
+      <p className="mt-2 text-sm text-gray-500">{formatSavedDate(item.createdAt)}에 저장</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {href && (
           <a

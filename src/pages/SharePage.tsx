@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import FriendPicker from '../components/FriendPicker'
 import PageShell from '../components/PageShell'
 import { EmptyView, ErrorView, NoticeView } from '../components/StatusViews'
 import { btnPrimary, btnSecondary, cardClass, inputClass, labelClass } from '../components/ui'
-import { saveLastShare } from '../db/lastShare'
 import { useLinks } from '../hooks/useLinks'
 import { dedupKey, extractPhotoWidgetLinks } from '../lib/links'
 import { formatAddSummary } from '../lib/messages'
@@ -41,11 +40,6 @@ export default function SharePage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState<{ added: number; duplicate: number } | null>(null)
-
-  // 받은 세 칸을 설정 화면에서 볼 수 있게 마지막 것 하나만 보관한다.
-  useEffect(() => {
-    if (!nothingReceived) saveLastShare({ title, text, url })
-  }, [title, text, url, nothingReceived])
 
   // 제목·내용·주소를 한 글로 합쳐 세 곳을 모두 찾는다.
   const received = [title, text, url].filter((value) => value.trim() !== '').join('\n')

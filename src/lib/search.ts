@@ -9,7 +9,7 @@ export type FriendFilter =
 
 /**
  * 친구 칩과 검색어로 목록을 거른다.
- * 검색어는 띄어쓰기로 나눈 낱말이 친구·메모·링크 글자 어딘가에 모두 들어 있어야 찾는다(대소문자 무시).
+ * 검색어는 띄어쓰기로 나눈 낱말이 친구 이름이나 메모 어딘가에 모두 들어 있어야 찾는다(대소문자 무시).
  */
 export function filterLinks(
   links: readonly LinkItem[],
@@ -22,7 +22,7 @@ export function filterLinks(
     if (filter.kind === 'friend' && friend !== filter.name) return false
     if (filter.kind === 'none' && friend !== '') return false
     if (terms.length === 0) return true
-    const haystack = `${friend}\n${link.memo}\n${link.url}`.toLowerCase()
+    const haystack = `${friend}\n${link.memo}`.toLowerCase()
     return terms.every((term) => haystack.includes(term))
   })
 }

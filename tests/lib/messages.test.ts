@@ -4,7 +4,6 @@ import {
   describeSkipReason,
   formatAddSummary,
   formatImportSummary,
-  formatSampleSummary,
   formatSavedDate,
   openableUrl,
 } from '../../src/lib/messages'
@@ -42,18 +41,6 @@ describe('formatImportSummary (백업 불러오기 결과)', () => {
   })
   it('모두 이미 있었을 때', () => {
     expect(formatImportSummary(0, 4, 0)).toBe('0개 추가, 4개는 이미 있었어요')
-  })
-})
-
-describe('formatSampleSummary (샘플 데이터 넣기 결과)', () => {
-  it('모두 새로 넣었을 때', () => {
-    expect(formatSampleSummary(6, 0)).toBe('샘플 6개를 넣었어요')
-  })
-  it('일부만 새로 넣었을 때', () => {
-    expect(formatSampleSummary(2, 4)).toBe('샘플 2개를 넣었어요, 4개는 이미 있었어요')
-  })
-  it('이미 모두 넣어 둔 경우', () => {
-    expect(formatSampleSummary(0, 6)).toBe('샘플은 이미 모두 들어 있어요')
   })
 })
 

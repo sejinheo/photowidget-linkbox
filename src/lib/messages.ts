@@ -19,13 +19,6 @@ export function formatImportSummary(added: number, duplicate: number, skipped: n
   return text
 }
 
-/** 샘플 데이터를 넣은 결과 */
-export function formatSampleSummary(added: number, duplicate: number): string {
-  if (added === 0) return '샘플은 이미 모두 들어 있어요'
-  if (duplicate === 0) return `샘플 ${added}개를 넣었어요`
-  return `샘플 ${added}개를 넣었어요, ${duplicate}개는 이미 있었어요`
-}
-
 export function describeSkipReason(reason: SkipReason): string {
   switch (reason) {
     case 'notObject':

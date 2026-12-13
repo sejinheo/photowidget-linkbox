@@ -1,6 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
-import { loadLastShare } from '../../src/db/lastShare'
 import { DEV_WORDS, makeStore, photoLink, renderAt } from '../helpers'
 
 const L870 = photoLink('theme', 870)
@@ -9,7 +8,6 @@ const L901 = photoLink('theme', 901)
 
 const shareText = (text: string) => `/share?text=${encodeURIComponent(text)}`
 
-beforeEach(() => localStorage.clear())
 
 describe('/share - 링크 저장', () => {
   it('/share?text=안녕 https://…%26contentId=870 으로 열면 링크 1개를 찾는다', async () => {
@@ -141,18 +139,6 @@ describe('/share - 링크 저장', () => {
     expect(screen.getByText('받은 링크가 없어요')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '처음 화면으로' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button', { name: '저장' })).not.toBeInTheDocument()
-  })
-
-  it('받은 제목·내용·주소를 마지막 것 하나만 보관한다(친구 이름 같은 것은 넣지 않는다)', async () => {
-    const { user } = renderAt(
-      `/share?title=${encodeURIComponent('하늘의 꾸미기')}&text=${encodeURIComponent('보리야 봐')}&url=${encodeURIComponent(L870)}`,
-    )
-    await screen.findByText('링크 1개를 찾았어요')
-    await user.type(screen.getByLabelText('친구 이름'), '도토리')
-    const kept = loadLastShare()
-    expect(kept).toMatchObject({ title: '하늘의 꾸미기', text: '보리야 봐', url: L870 })
-    expect(Object.keys(kept!).sort()).toEqual(['receivedAt', 'text', 'title', 'url'])
-    expect(JSON.stringify(kept)).not.toContain('도토리')
   })
 
   it('제목·내용·주소 어디에 링크가 있어도 찾는다', async () => {

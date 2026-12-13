@@ -24,7 +24,7 @@ function item(partial: Partial<LinkItem> & { friend: string }): LinkItem {
 
 const A = item({ friend: '하늘', memo: '봄 느낌 배경' })
 const B = item({ friend: '보리', memo: '검은 고양이' })
-const C = item({ friend: '하늘', memo: '바다 위젯', url: 'https://photowidget.net/open/preview/?type=wallpaper&contentId=535' })
+const C = item({ friend: '하늘', memo: '바다 Ocean 위젯', url: 'https://photowidget.net/open/preview/?type=wallpaper&contentId=535' })
 const D = item({ friend: '', memo: '이름 없는 메모' })
 const ALL = [A, B, C, D]
 
@@ -55,13 +55,14 @@ describe('filterLinks - 검색', () => {
     expect(filterLinks(ALL, { kind: 'all' }, '고양이')).toEqual([B])
   })
 
-  it('링크 글자로 찾는다', () => {
-    expect(filterLinks(ALL, { kind: 'all' }, 'contentId=535')).toEqual([C])
-    expect(filterLinks(ALL, { kind: 'all' }, 'wallpaper')).toEqual([C])
+  it('링크 글자는 찾지 않는다(화면에 보이지 않으니까)', () => {
+    expect(filterLinks(ALL, { kind: 'all' }, 'contentId=535')).toEqual([])
+    expect(filterLinks(ALL, { kind: 'all' }, 'wallpaper')).toEqual([])
+    expect(filterLinks(ALL, { kind: 'all' }, 'photowidget')).toEqual([])
   })
 
   it('영어 대소문자는 가리지 않는다', () => {
-    expect(filterLinks(ALL, { kind: 'all' }, 'WALLPAPER')).toEqual([C])
+    expect(filterLinks(ALL, { kind: 'all' }, 'OCEAN')).toEqual([C])
   })
 
   it('앞뒤 공백은 무시하고, 빈 검색어는 필터하지 않는다', () => {

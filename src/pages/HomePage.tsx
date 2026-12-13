@@ -74,7 +74,7 @@ export default function HomePage() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="친구, 메모, 링크로 찾기"
+            placeholder="친구, 메모로 찾기"
             className={inputClass}
           />
         </div>

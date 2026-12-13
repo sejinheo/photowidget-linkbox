@@ -1,40 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
-import { saveLastShare } from '../../src/db/lastShare'
-import { sampleLinks } from '../../src/lib/sampleData'
-import { DEV_WORDS, makeStore, photoLink, renderAt } from '../helpers'
+import { fakeLinks } from '../fixtures'
+import { DEV_WORDS, makeStore, renderAt } from '../helpers'
 
-beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 const jsonFile = (content: string, name = 'backup.json') =>
   new File([content], name, { type: 'application/json' })
 
-describe('설정 - 샘플 데이터', () => {
-  it('샘플 데이터 넣기로 가짜 링크 6개(하늘·보리·도토리, 테마·배경 섞어서)가 들어간다', async () => {
-    const { store, user } = renderAt('/settings')
-    await user.click(screen.getByRole('button', { name: '샘플 데이터 넣기' }))
-    expect(await screen.findByText('샘플 6개를 넣었어요')).toBeInTheDocument()
-    const saved = await store.listLinks()
-    expect(saved).toHaveLength(6)
-    expect(new Set(saved.map((item) => item.friend))).toEqual(new Set(['하늘', '보리', '도토리']))
-    expect(new Set(saved.map((item) => item.type))).toEqual(new Set(['theme', 'wallpaper']))
-  })
-
-  it('한 번 더 누르면 겹치는 것은 거르고 늘어나지 않는다', async () => {
-    const { store, user } = renderAt('/settings')
-    await user.click(screen.getByRole('button', { name: '샘플 데이터 넣기' }))
-    await screen.findByText('샘플 6개를 넣었어요')
-    await user.click(screen.getByRole('button', { name: '샘플 데이터 넣기' }))
-    expect(await screen.findByText('샘플은 이미 모두 들어 있어요')).toBeInTheDocument()
-    expect(await store.listLinks()).toHaveLength(6)
-  })
-})
-
 describe('설정 - 백업', () => {
   it('백업 파일 저장은 날짜가 들어간 파일 이름으로 내려받는다', async () => {
     const store = makeStore()
-    await store.addLinks(sampleLinks(Date.now()))
+    await store.addLinks(fakeLinks(Date.now()))
     const createObjectURL = vi.fn(() => 'blob:fake')
     const revokeObjectURL = vi.fn()
     Object.assign(URL, { createObjectURL, revokeObjectURL })
@@ -53,7 +30,7 @@ describe('설정 - 백업', () => {
 
   it('백업 파일을 불러오면 "N개 추가, M개는 이미 있었어요, K개는 건너뛰었어요"로 알려 준다', async () => {
     const source = makeStore()
-    await source.addLinks(sampleLinks(Date.now()).slice(0, 3))
+    await source.addLinks(fakeLinks(Date.now()).slice(0, 3))
     const backup = await source.exportBackup()
     const broken = [...backup.items, 'ㅇㅇ'] // 4번째는 망가진 항목
 
@@ -75,7 +52,7 @@ describe('설정 - 백업', () => {
 
   it('겹치는 것도 건너뛴 것도 없으면 "N개 추가했어요"', async () => {
     const source = makeStore()
-    await source.addLinks(sampleLinks(Date.now()).slice(0, 2))
+    await source.addLinks(fakeLinks(Date.now()).slice(0, 2))
     const backup = await source.exportBackup()
     const { user } = renderAt('/settings')
     await user.upload(screen.getByLabelText('백업 파일 불러오기'), jsonFile(JSON.stringify(backup)))
@@ -109,22 +86,6 @@ describe('설정 - 백업', () => {
   })
 })
 
-describe('설정 - 마지막으로 받은 내용', () => {
-  it('받은 적이 없으면 없다고 알려 준다', () => {
-    renderAt('/settings')
-    expect(screen.getByText('아직 받은 내용이 없어요.')).toBeInTheDocument()
-  })
-
-  it('마지막으로 받은 제목·내용·주소 원본을 그대로 보여준다', () => {
-    saveLastShare({ title: '', text: `안녕 ${photoLink('theme', 870)}`, url: '' }, Date.UTC(2026, 11, 13, 3))
-    renderAt('/settings')
-    const section = screen.getByRole('region', { name: '마지막으로 받은 내용' })
-    expect(within(section).getByText(`안녕 ${photoLink('theme', 870)}`)).toBeInTheDocument()
-    expect(within(section).getAllByText('비어 있어요')).toHaveLength(2) // 제목, 주소
-    expect(within(section).getByText(/^\d{4}년 \d{1,2}월 \d{1,2}일에 받았어요$/)).toBeInTheDocument()
-  })
-})
-
 describe('설정 - 전체 삭제', () => {
   it('저장한 링크가 없으면 전체 삭제를 누를 수 없다', () => {
     renderAt('/settings')
@@ -133,7 +94,7 @@ describe('설정 - 전체 삭제', () => {
 
   it('먼저 물어보고, 취소하면 그대로 두고, 확인하면 모두 지운다', async () => {
     const store = makeStore()
-    await store.addLinks(sampleLinks(Date.now()))
+    await store.addLinks(fakeLinks(Date.now()))
     const { user } = renderAt('/settings', store)
     const button = screen.getByRole('button', { name: '전체 삭제' })
     await waitFor(() => expect(button).toBeEnabled())
