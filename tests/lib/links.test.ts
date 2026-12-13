@@ -110,6 +110,40 @@ describe('extractPhotoWidgetLinks', () => {
   })
 })
 
+describe('type=wallpaper 링크 (실기기 확인: 공유하면 text 칸에 홍보 문장 + 링크가 한 덩어리로 온다)', () => {
+  const WALLPAPER =
+    'https://photowidget.net/open/preview/?type=wallpaper&contentId=535'
+
+  it('홍보 문장 + 링크 한 덩어리에서 링크 1개를 정확히 뽑는다', () => {
+    const text = [
+      '하늘이 만든 예쁜 배경을 포토위젯에서 만나보세요!',
+      WALLPAPER,
+    ].join('\n')
+    expect(extractPhotoWidgetLinks(text)).toEqual([WALLPAPER])
+  })
+
+  it('제목·주소 칸이 비어 있고 내용 칸에만 있어도 뽑는다', () => {
+    const joined = ['', `보리의 배경을 확인해 보세요 ${WALLPAPER}`, ''].join('\n')
+    expect(extractPhotoWidgetLinks(joined)).toEqual([WALLPAPER])
+  })
+
+  it('wallpaper도 type과 contentId로 키를 만든다', () => {
+    expect(dedupKey(WALLPAPER)).toBe('wallpaper:535')
+  })
+
+  it('쿼리 순서가 달라도 같은 키', () => {
+    expect(
+      dedupKey('http://photowidget.net/open/preview/?contentId=535&type=wallpaper'),
+    ).toBe(dedupKey(WALLPAPER))
+  })
+
+  it('contentId가 같아도 type이 다르면 다른 링크', () => {
+    expect(
+      dedupKey('https://photowidget.net/open/preview/?type=theme&contentId=535'),
+    ).not.toBe(dedupKey(WALLPAPER))
+  })
+})
+
 describe('normalizeLink', () => {
   it('(4) 쿼리 순서가 달라도 같은 결과를 준다', () => {
     expect(

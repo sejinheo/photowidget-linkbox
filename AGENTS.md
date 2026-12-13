@@ -17,7 +17,7 @@
 8. `.env`, 키 파일, 사용자의 브라우저 쿠키는 열지 않는다.
 9. 포토위젯 비공개 API는 쓰지 않는다. 공개된 정보만 쓴다. 링크의 `type`, `contentId`는 중복 판별 키로만 쓰고 의미를 해석하지 않는다.
 10. 친구 실명, 실제 카톡 내용은 코드, 테스트, 샘플에 넣지 않는다. 가짜 이름만 쓴다(하늘, 보리, 도토리).
-11. `git push`, 배포, `npm run dev` 실행은 하지 않는다. 사용자가 직접 한다(개발 서버는 이미 켜 둔다).
+11. verify가 통과한 커밋 직후에만 origin main으로 git push 한다. force push, 저장소 생성, 배포 설정 변경은 하지 않는다. npm run dev는 계속 실행하지 않는다.
 
 ## 설치 허용 목록 (이 밖의 패키지는 먼저 묻는다)
 react, react-dom, react-router, @vitejs/plugin-react, @types/react, @types/react-dom, tailwindcss, @tailwindcss/vite, idb, vite-plugin-pwa, fake-indexeddb, jsdom, @testing-library/react, @testing-library/user-event, @testing-library/jest-dom, eslint, typescript-eslint, eslint-plugin-react-hooks
