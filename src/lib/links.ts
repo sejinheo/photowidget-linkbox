@@ -56,6 +56,22 @@ export function dedupKey(link: string): string {
 }
 
 /**
+ * 링크에 적힌 `type`, `contentId` 글자를 그대로 돌려준다(저장 항목에 함께 적어 둘 때 쓴다. 의미는 해석하지 않는다).
+ * - 없거나 비어 있는 값은 결과에서 빠진다.
+ * - 포토위젯 링크가 아니면 빈 객체.
+ */
+export function linkIdentity(link: string): { type?: string; contentId?: string } {
+  const parsed = parsePreviewUrl(link)
+  if (!parsed) return {}
+  const identity: { type?: string; contentId?: string } = {}
+  const type = parsed.searchParams.get('type')
+  const contentId = parsed.searchParams.get('contentId')
+  if (type) identity.type = type
+  if (contentId) identity.contentId = contentId
+  return identity
+}
+
+/**
  * 글 안에서 포토위젯 미리보기 링크를 나온 순서대로 뽑는다.
  * - 링크 끝에 붙은 마침표, 괄호, 느낌표 같은 문장 부호는 뗀다.
  * - 같은 링크(같은 키)는 처음 한 번만 담는다. 돌려주는 값은 받은 링크 그대로(부호만 뗀 것)다.

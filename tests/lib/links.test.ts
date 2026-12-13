@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   dedupKey,
   extractPhotoWidgetLinks,
+  linkIdentity,
   normalizeLink,
 } from '../../src/lib/links'
 
@@ -141,6 +142,36 @@ describe('type=wallpaper 링크 (실기기 확인: 공유하면 text 칸에 홍�
     expect(
       dedupKey('https://photowidget.net/open/preview/?type=theme&contentId=535'),
     ).not.toBe(dedupKey(WALLPAPER))
+  })
+})
+
+describe('linkIdentity (저장 항목에 type·contentId를 함께 적어 둘 때 쓴다. 의미는 해석하지 않는다)', () => {
+  it('type과 contentId를 글자 그대로 돌려준다', () => {
+    expect(linkIdentity(LINK)).toEqual({ type: 'theme', contentId: '870' })
+    expect(
+      linkIdentity('https://photowidget.net/open/preview/?type=wallpaper&contentId=535'),
+    ).toEqual({ type: 'wallpaper', contentId: '535' })
+  })
+
+  it('쿼리 순서가 달라도 같다', () => {
+    expect(
+      linkIdentity('http://photowidget.net/open/preview/?contentId=870&type=theme'),
+    ).toEqual({ type: 'theme', contentId: '870' })
+  })
+
+  it('없거나 비어 있는 값은 빼고 돌려준다', () => {
+    expect(linkIdentity('https://photowidget.net/open/preview/?type=theme')).toEqual({
+      type: 'theme',
+    })
+    expect(
+      linkIdentity('https://photowidget.net/open/preview/?type=theme&contentId='),
+    ).toEqual({ type: 'theme' })
+    expect(linkIdentity('https://photowidget.net/open/preview/')).toEqual({})
+  })
+
+  it('포토위젯 링크가 아니면 빈 객체', () => {
+    expect(linkIdentity('https://example.com/open/preview/?type=theme&contentId=1')).toEqual({})
+    expect(linkIdentity('링크 아님')).toEqual({})
   })
 })
 
