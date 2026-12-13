@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  backupFileName,
-  describeSkipReason,
   formatAddSummary,
-  formatImportSummary,
   formatSavedDate,
   openableUrl,
 } from '../../src/lib/messages'
-
-const DEV_WORDS = ['JSON', 'IndexedDB', 'parse', '파싱', 'dedup', 'key']
 
 describe('formatAddSummary (저장 결과)', () => {
   it('링크 1개를 새로 저장', () => {
@@ -29,48 +24,12 @@ describe('formatAddSummary (저장 결과)', () => {
   })
 })
 
-describe('formatImportSummary (백업 불러오기 결과)', () => {
-  it('추가만 있을 때', () => {
-    expect(formatImportSummary(5, 0, 0)).toBe('5개 추가했어요')
-  })
-  it('추가 + 이미 있었어요 + 건너뛰었어요', () => {
-    expect(formatImportSummary(3, 2, 1)).toBe('3개 추가, 2개는 이미 있었어요, 1개는 건너뛰었어요')
-  })
-  it('건너뛴 것만 있을 때', () => {
-    expect(formatImportSummary(0, 0, 2)).toBe('0개 추가, 2개는 건너뛰었어요')
-  })
-  it('모두 이미 있었을 때', () => {
-    expect(formatImportSummary(0, 4, 0)).toBe('0개 추가, 4개는 이미 있었어요')
-  })
-})
-
-describe('describeSkipReason', () => {
-  it('건너뛴 이유를 쉬운 말로 알려준다', () => {
-    expect(describeSkipReason('notObject')).toMatch(/올바르지/)
-    expect(describeSkipReason('missingUrl')).toMatch(/링크가 없/)
-    expect(describeSkipReason('badField')).toMatch(/올바르지/)
-  })
-  it('개발 용어를 쓰지 않는다', () => {
-    for (const reason of ['notObject', 'missingUrl', 'badField'] as const) {
-      for (const word of DEV_WORDS) expect(describeSkipReason(reason)).not.toContain(word)
-    }
-  })
-})
-
 describe('formatSavedDate', () => {
   it('년 월 일로 보여준다', () => {
     expect(formatSavedDate(new Date(2026, 11, 13, 12).getTime())).toBe('2026년 12월 13일')
   })
   it('한 자리 월·일은 0을 붙이지 않는다', () => {
     expect(formatSavedDate(new Date(2026, 2, 5, 12).getTime())).toBe('2026년 3월 5일')
-  })
-})
-
-describe('backupFileName', () => {
-  it('날짜가 들어간 파일 이름을 만든다', () => {
-    expect(backupFileName(new Date(2026, 11, 3, 12).getTime())).toBe(
-      'photowidget-linkbox-backup-20261203.json',
-    )
   })
 })
 

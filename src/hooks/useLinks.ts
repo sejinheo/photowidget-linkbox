@@ -86,22 +86,6 @@ export function useLinks(storeArg?: LinkStore) {
       }),
     [mutate, store],
   )
-  const importBackup = useCallback(
-    (...args: Parameters<LinkStore['importBackup']>) => mutate(() => store.importBackup(...args)),
-    [mutate, store],
-  )
-
-  const exportBackup = useCallback(async () => {
-    try {
-      return await store.exportBackup()
-    } catch (error) {
-      if (mounted.current) {
-        setState((prev) => ({ ...prev, error: describeStorageError(error) }))
-      }
-      return undefined
-    }
-  }, [store])
-
   const friends = useMemo(() => friendNames(state.links), [state.links])
 
   return {
@@ -115,7 +99,5 @@ export function useLinks(storeArg?: LinkStore) {
     updateLink,
     deleteLink,
     clearLinks,
-    importBackup,
-    exportBackup,
   }
 }

@@ -4,17 +4,12 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { friendNames } from '../lib/friends'
 import { dedupKey, linkIdentity } from '../lib/links'
 import {
-  BACKUP_APP,
-  BACKUP_VERSION,
   type AddManyResult,
   type AddResult,
-  type BackupFile,
-  type ImportResult,
   type LinkItem,
   type LinkPatch,
   type LinkSource,
   type NewLinkInput,
-  type SkippedItem,
 } from '../lib/types'
 
 export const DEFAULT_DB_NAME = 'photowidget-linkbox'
@@ -42,7 +37,7 @@ type Draft = Omit<LinkItem, 'id' | 'createdAt' | 'updatedAt'> & {
   updatedAt?: number
 }
 
-const SOURCES: ReadonlySet<string> = new Set<LinkSource>(['share', 'manual', 'import'])
+const SOURCES: ReadonlySet<string> = new Set<LinkSource>(['share', 'manual'])
 
 function defaultNewId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -74,30 +69,6 @@ function toDraft(input: NewLinkInput): Draft | null {
     source: SOURCES.has(input.source) ? input.source : 'manual',
     createdAt: input.createdAt,
     updatedAt: input.updatedAt,
-  }
-}
-
-/** 백업 파일 안의 항목 하나를 검사한다. 쓸 수 없으면 건너뛰는 이유를 돌려준다. */
-function entryToInput(entry: unknown): NewLinkInput | SkippedItem['reason'] {
-  if (!isRecord(entry)) return 'notObject'
-  if (typeof entry.url !== 'string' || entry.url.trim() === '') return 'missingUrl'
-  for (const field of ['friend', 'memo', 'rawText'] as const) {
-    if (entry[field] !== undefined && typeof entry[field] !== 'string') return 'badField'
-  }
-  for (const field of ['createdAt', 'updatedAt'] as const) {
-    const value = entry[field]
-    if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) {
-      return 'badField'
-    }
-  }
-  return {
-    url: entry.url,
-    friend: entry.friend as string | undefined,
-    memo: entry.memo as string | undefined,
-    rawText: entry.rawText as string | undefined,
-    createdAt: entry.createdAt as number | undefined,
-    updatedAt: entry.updatedAt as number | undefined,
-    source: 'import',
   }
 }
 
@@ -262,54 +233,6 @@ export function createLinkStore(options: LinkStoreOptions = {}) {
     async clearLinks(): Promise<void> {
       const db = await getDb()
       await db.clear(STORE)
-    },
-
-    async exportBackup(): Promise<BackupFile> {
-      return {
-        app: BACKUP_APP,
-        version: BACKUP_VERSION,
-        exportedAt: new Date(now()).toISOString(),
-        items: await listLinks(),
-      }
-    },
-
-    /**
-     * 백업 파일 글자를 불러온다. 이상한 파일이어도 던지지 않고 결과로 알려준다.
-     * - 읽을 수 없는 글자 → { ok: false, reason: 'unreadable' }
-     * - 백업 파일 모양이 아님 → { ok: false, reason: 'wrongFormat' }
-     * - 쓸 수 없는 항목은 건너뛰고 몇 번째가 왜 건너뛰어졌는지 돌려준다.
-     * - 키가 같은 항목은 기존 것을 그대로 두고 중복으로 센다(합치기).
-     * 저장소 자체의 오류(저장 공간 막힘 등)만 던진다.
-     */
-    async importBackup(text: string): Promise<ImportResult> {
-      if (typeof text !== 'string') return { ok: false, reason: 'unreadable' }
-      let parsed: unknown
-      try {
-        parsed = JSON.parse(text)
-      } catch {
-        return { ok: false, reason: 'unreadable' }
-      }
-      if (!isRecord(parsed) || parsed.app !== BACKUP_APP || !Array.isArray(parsed.items)) {
-        return { ok: false, reason: 'wrongFormat' }
-      }
-
-      const skipped: SkippedItem[] = []
-      const drafts: Draft[] = []
-      parsed.items.forEach((entry: unknown, index: number) => {
-        const checked = entryToInput(entry)
-        if (typeof checked === 'string') {
-          skipped.push({ index, reason: checked })
-          return
-        }
-        const draft = toDraft(checked)
-        if (draft === null) skipped.push({ index, reason: 'missingUrl' })
-        else drafts.push(draft)
-      })
-
-      const { addedCount, duplicateCount } = countResults(
-        drafts.length === 0 ? [] : await insertAll(drafts),
-      )
-      return { ok: true, addedCount, duplicateCount, skippedCount: skipped.length, skipped }
     },
   }
 }

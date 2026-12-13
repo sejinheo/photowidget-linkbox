@@ -1,92 +1,16 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { fakeLinks } from '../fixtures'
-import { DEV_WORDS, makeStore, renderAt } from '../helpers'
+import { makeStore, renderAt } from '../helpers'
 
-afterEach(() => vi.restoreAllMocks())
-
-const jsonFile = (content: string, name = 'backup.json') =>
-  new File([content], name, { type: 'application/json' })
-
-describe('설정 - 백업', () => {
-  it('백업 파일 저장은 날짜가 들어간 파일 이름으로 내려받는다', async () => {
-    const store = makeStore()
-    await store.addLinks(fakeLinks(Date.now()))
-    const createObjectURL = vi.fn(() => 'blob:fake')
-    const revokeObjectURL = vi.fn()
-    Object.assign(URL, { createObjectURL, revokeObjectURL })
-    const names: string[] = []
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      names.push(this.download)
-    })
-
-    const { user } = renderAt('/settings', store)
-    await user.click(screen.getByRole('button', { name: '백업 파일 저장' }))
-    expect(await screen.findByText('백업 파일을 저장했어요 (링크 6개)')).toBeInTheDocument()
-    expect(names).toHaveLength(1)
-    expect(names[0]).toMatch(/^photowidget-linkbox-backup-\d{8}\.json$/)
-    expect(createObjectURL).toHaveBeenCalledTimes(1)
-  })
-
-  it('백업 파일을 불러오면 "N개 추가, M개는 이미 있었어요, K개는 건너뛰었어요"로 알려 준다', async () => {
-    const source = makeStore()
-    await source.addLinks(fakeLinks(Date.now()).slice(0, 3))
-    const backup = await source.exportBackup()
-    const broken = [...backup.items, 'ㅇㅇ'] // 4번째는 망가진 항목
-
-    const store = makeStore()
-    await store.addLink({ url: backup.items[0].url, friend: '도토리', memo: '원래 있던 것', source: 'manual' })
-    const { user } = renderAt('/settings', store)
-    await user.upload(
-      screen.getByLabelText('백업 파일 불러오기'),
-      jsonFile(JSON.stringify({ ...backup, items: broken })),
-    )
-
-    expect(await screen.findByText('2개 추가, 1개는 이미 있었어요, 1개는 건너뛰었어요')).toBeInTheDocument()
-    expect(screen.getByText('4번째 항목: 내용이 올바르지 않아요')).toBeInTheDocument()
-    const saved = await store.listLinks()
-    expect(saved).toHaveLength(3)
-    // 이미 있던 항목은 그대로
-    expect(saved.find((item) => item.url === backup.items[0].url)).toMatchObject({ friend: '도토리', memo: '원래 있던 것' })
-  })
-
-  it('겹치는 것도 건너뛴 것도 없으면 "N개 추가했어요"', async () => {
-    const source = makeStore()
-    await source.addLinks(fakeLinks(Date.now()).slice(0, 2))
-    const backup = await source.exportBackup()
-    const { user } = renderAt('/settings')
-    await user.upload(screen.getByLabelText('백업 파일 불러오기'), jsonFile(JSON.stringify(backup)))
-    expect(await screen.findByText('2개 추가했어요')).toBeInTheDocument()
-  })
-
-  it('이상한 파일을 골라도 앱이 멈추지 않고 이유를 쉬운 말로 알려 준다', async () => {
-    const { store, user } = renderAt('/settings')
-    const input = screen.getByLabelText('백업 파일 불러오기')
-
-    await user.upload(input, jsonFile('이건 백업이 아니에요 {{{'))
-    expect(await screen.findByText(/파일 내용을 읽을 수 없어요/)).toBeInTheDocument()
-
-    await user.upload(input, jsonFile(JSON.stringify({ hello: 'world' }), 'other.json'))
-    expect(await screen.findByText(/백업 파일이 아니에요/)).toBeInTheDocument()
-
-    await user.upload(input, jsonFile(JSON.stringify([1, 2, 3]), 'list.json'))
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('백업 파일이 아니에요'))
-
+describe('설정', () => {
+  it('전체 삭제만 있고, 백업·샘플 같은 다른 기능은 없다', () => {
+    renderAt('/settings')
     expect(screen.getByRole('heading', { name: '설정' })).toBeInTheDocument()
-    expect(document.body.textContent).not.toMatch(DEV_WORDS)
-    expect(await store.listLinks()).toEqual([])
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['전체 삭제'])
+    expect(document.body.textContent).not.toMatch(/백업|샘플/)
   })
 
-  it('너무 큰 파일은 읽지 않고 알려 준다', async () => {
-    const { user } = renderAt('/settings')
-    const big = jsonFile('{}')
-    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 })
-    await user.upload(screen.getByLabelText('백업 파일 불러오기'), big)
-    expect(await screen.findByText(/파일이 너무 커서 불러올 수 없어요/)).toBeInTheDocument()
-  })
-})
-
-describe('설정 - 전체 삭제', () => {
   it('저장한 링크가 없으면 전체 삭제를 누를 수 없다', () => {
     renderAt('/settings')
     expect(screen.getByRole('button', { name: '전체 삭제' })).toBeDisabled()

@@ -162,50 +162,6 @@ describe('useLinks - 추가·수정·삭제', () => {
   })
 })
 
-describe('useLinks - 백업', () => {
-  it('내보낸 백업을 다른 저장소에서 불러오면 목록에 나타난다', async () => {
-    const source = makeStore()
-    await source.addLink({ url: THEME_870, friend: '도토리', source: 'share' })
-    const text = JSON.stringify(await source.exportBackup())
-
-    const { result } = await loaded()
-    let outcome: Awaited<ReturnType<typeof result.current.importBackup>>
-    await act(async () => {
-      outcome = await result.current.importBackup(text)
-    })
-    expect(outcome!).toMatchObject({ ok: true, addedCount: 1, duplicateCount: 0, skippedCount: 0 })
-    expect(result.current.links).toHaveLength(1)
-    expect(result.current.friends).toEqual(['도토리'])
-  })
-
-  it('깨진 파일을 불러와도 앱이 죽지 않고, 오류가 아니라 결과로 알려준다', async () => {
-    const { result } = await loaded()
-    await act(async () => {
-      await result.current.addLink({ url: THEME_870, source: 'share' })
-    })
-    let outcome: Awaited<ReturnType<typeof result.current.importBackup>>
-    await act(async () => {
-      outcome = await result.current.importBackup('{깨진 파일')
-    })
-    expect(outcome!).toEqual({ ok: false, reason: 'unreadable' })
-    expect(result.current.links).toHaveLength(1)
-    expect(result.current.error).toBeNull()
-  })
-
-  it('백업 내보내기는 현재 목록 전체를 돌려준다', async () => {
-    const { result } = await loaded()
-    await act(async () => {
-      await result.current.addLink({ url: THEME_870, source: 'share' })
-    })
-    let backup: Awaited<ReturnType<typeof result.current.exportBackup>>
-    await act(async () => {
-      backup = await result.current.exportBackup()
-    })
-    expect(backup!).toMatchObject({ app: 'photowidget-linkbox', version: 1 })
-    expect(backup!.items).toHaveLength(1)
-  })
-})
-
 describe('useLinks - 저장소 오류', () => {
   it('목록을 못 불러오면 오류 문구를 돌려주고 앱은 죽지 않는다', async () => {
     const store = makeStore()
@@ -242,7 +198,7 @@ describe('useLinks - 저장소 오류', () => {
     expect(result.current.loading).toBe(false)
   })
 
-  it('수정·삭제·전체 삭제·불러오기 중 오류도 같은 방식으로 알린다', async () => {
+  it('수정·삭제·전체 삭제·추가 중 오류도 같은 방식으로 알린다', async () => {
     const store = makeStore()
     await store.addLink({ url: THEME_870, source: 'share' })
     const { result } = await loaded(store)
@@ -251,7 +207,6 @@ describe('useLinks - 저장소 오류', () => {
     vi.spyOn(store, 'updateLink').mockRejectedValue(failure)
     vi.spyOn(store, 'deleteLink').mockRejectedValue(failure)
     vi.spyOn(store, 'clearLinks').mockRejectedValue(failure)
-    vi.spyOn(store, 'importBackup').mockRejectedValue(failure)
     vi.spyOn(store, 'addLinks').mockRejectedValue(failure)
 
     const outcomes: unknown[] = []
@@ -259,10 +214,9 @@ describe('useLinks - 저장소 오류', () => {
       outcomes.push(await result.current.updateLink(id, { friend: '보리' }))
       outcomes.push(await result.current.deleteLink(id))
       outcomes.push(await result.current.clearLinks())
-      outcomes.push(await result.current.importBackup('{}'))
       outcomes.push(await result.current.addLinks([{ url: WALL_535, source: 'share' }]))
     })
-    expect(outcomes).toEqual([undefined, undefined, undefined, undefined, undefined])
+    expect(outcomes).toEqual([undefined, undefined, undefined, undefined])
     expect(result.current.error).toMatch(/가득/)
     expect(result.current.links).toHaveLength(1)
   })
