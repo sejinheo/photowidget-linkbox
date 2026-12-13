@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { fakeLinks } from '../fixtures'
-import { DEV_WORDS, makeStore, renderAt } from '../helpers'
+import { DEV_WORDS, makeStore, photoLink, renderAt } from '../helpers'
 
 
 async function homeWithSamples() {
@@ -50,7 +50,7 @@ describe('홈 - 목록', () => {
     const first = cards()[0]
     expect(within(first).getByText('하늘')).toBeInTheDocument()
     expect(within(first).getByText('봄 느낌 파스텔 꾸미기')).toBeInTheDocument()
-    expect(within(first).getByText(/^\d{4}년 \d{1,2}월 \d{1,2}일에 저장$/)).toBeInTheDocument()
+    expect(within(first).getByText(/^\d{4}년 \d{1,2}월 \d{1,2}일$/)).toBeInTheDocument()
     const open = within(first).getByRole('link', { name: '하늘 링크 열기' })
     expect(open).toHaveAttribute('href', expect.stringContaining('https://photowidget.net/open/preview/'))
     expect(open).toHaveAttribute('target', '_blank')
@@ -94,6 +94,48 @@ describe('홈 - 목록', () => {
   it('검색창 안내 문구는 "친구, 메모로 찾기"', async () => {
     await homeWithSamples()
     expect(screen.getByPlaceholderText('친구, 메모로 찾기')).toBeInTheDocument()
+  })
+
+  it('카드에 종류 배지가 붙는다(wallpaper는 배경화면, theme는 테마, 그 밖은 포토위젯)', async () => {
+    const store = makeStore()
+    await store.addLinks([
+      { url: photoLink('wallpaper', 535), friend: '하늘', memo: '구름 배경', source: 'share' },
+      { url: photoLink('theme', 870), friend: '보리', memo: '고양이 위젯', source: 'share' },
+      { url: photoLink('sticker', 12), friend: '도토리', memo: '새 종류', source: 'share' },
+    ])
+    renderAt('/', store)
+    await screen.findByText('링크 3개')
+    const badgeOf = (memo: string) =>
+      within(screen.getByText(memo).closest('li') as HTMLElement).getByTestId('kind-badge')
+    expect(badgeOf('구름 배경')).toHaveTextContent('배경화면')
+    expect(badgeOf('고양이 위젯')).toHaveTextContent('테마')
+    expect(badgeOf('새 종류')).toHaveTextContent('포토위젯')
+  })
+
+  it('카드 왼쪽 동그라미에 친구 이름 첫 글자가 들어가고, 같은 친구는 같은 색이다', async () => {
+    await homeWithSamples()
+    const circles = screen.getAllByTestId('friend-initial')
+    expect(circles).toHaveLength(6)
+    const byInitial = (initial: string) => circles.filter((circle) => circle.textContent === initial)
+    expect(byInitial('하')).toHaveLength(2)
+    expect(byInitial('보')).toHaveLength(2)
+    expect(byInitial('도')).toHaveLength(2)
+    const [a, b] = byInitial('하')
+    expect(a.className).toBe(b.className)
+  })
+
+  it('메모가 없으면 "메모 없음"이 흐리게 보인다', async () => {
+    const store = makeStore()
+    await store.addLink({ url: photoLink('theme', 1), friend: '하늘', memo: '', source: 'share' })
+    renderAt('/', store)
+    expect(await screen.findByText('메모 없음')).toHaveClass('text-gray-400')
+  })
+
+  it('친구 칩은 줄바꿈하지 않고 가로로 밀어서 본다', async () => {
+    await homeWithSamples()
+    const group = screen.getByRole('group', { name: '친구 고르기' })
+    expect(group).toHaveClass('overflow-x-auto')
+    expect(group).not.toHaveClass('flex-wrap')
   })
 
   it('카드에는 링크 주소 글자가 보이지 않고 열기 버튼만 있다', async () => {

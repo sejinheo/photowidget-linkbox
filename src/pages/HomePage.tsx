@@ -4,7 +4,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import LinkCard from '../components/LinkCard'
 import PageShell from '../components/PageShell'
 import { EmptyView, ErrorView, LoadingView } from '../components/StatusViews'
-import { btnSecondary, chipOff, chipOn, inputClass, labelClass } from '../components/ui'
+import { btnSecondary, chipTightOff, chipTightOn, inputClass } from '../components/ui'
 import { useLinks } from '../hooks/useLinks'
 import { countByFriend, countWithoutFriend, filterLinks, type FriendFilter } from '../lib/search'
 import type { LinkItem, LinkPatch } from '../lib/types'
@@ -46,7 +46,7 @@ export default function HomePage() {
   }
 
   const settingsLink = (
-    <Link to="/settings" className={btnSecondary}>
+    <Link to="/settings" className={`${btnSecondary} px-3 text-sm`}>
       설정
     </Link>
   )
@@ -66,7 +66,7 @@ export default function HomePage() {
     body = (
       <>
         <div>
-          <label htmlFor="search" className={labelClass}>
+          <label htmlFor="search" className="sr-only">
             찾기
           </label>
           <input
@@ -79,12 +79,16 @@ export default function HomePage() {
           />
         </div>
 
-        <div role="group" aria-label="친구 고르기" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="친구 고르기"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <button
             type="button"
             aria-pressed={activeFilter.kind === 'all'}
             onClick={() => setFilter({ kind: 'all' })}
-            className={activeFilter.kind === 'all' ? chipOn : chipOff}
+            className={activeFilter.kind === 'all' ? chipTightOn : chipTightOff}
           >
             전체 {links.length}
           </button>
@@ -96,7 +100,7 @@ export default function HomePage() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setFilter({ kind: 'friend', name })}
-                className={on ? chipOn : chipOff}
+                className={on ? chipTightOn : chipTightOff}
               >
                 {name} {count}
               </button>
@@ -107,7 +111,7 @@ export default function HomePage() {
               type="button"
               aria-pressed={activeFilter.kind === 'none'}
               onClick={() => setFilter({ kind: 'none' })}
-              className={activeFilter.kind === 'none' ? chipOn : chipOff}
+              className={activeFilter.kind === 'none' ? chipTightOn : chipTightOff}
             >
               이름 없음 {noNameCount}
             </button>
@@ -125,8 +129,8 @@ export default function HomePage() {
           </EmptyView>
         ) : (
           <>
-            <p className="text-sm text-gray-600">링크 {shown.length}개</p>
-            <ul className="space-y-3">
+            <p className="text-xs text-gray-600">링크 {shown.length}개</p>
+            <ul className="space-y-2">
               {shown.map((item) => (
                 <LinkCard
                   key={item.id}
@@ -144,7 +148,7 @@ export default function HomePage() {
   }
 
   return (
-    <PageShell title="링크박스" action={settingsLink}>
+    <PageShell title="링크박스" action={settingsLink} dense>
       {body}
       {deleting && (
         <ConfirmDialog

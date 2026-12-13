@@ -16,5 +16,11 @@ export const chipBase =
 export const chipOff = `${chipBase} border-gray-300 bg-white text-gray-800`
 export const chipOn = `${chipBase} border-indigo-600 bg-indigo-600 text-white`
 
+// 홈 목록처럼 촘촘한 칩: 한 줄로 늘어서고 가로로 밀어서 본다
+const chipTightBase =
+  'inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'
+export const chipTightOff = `${chipTightBase} border-gray-300 bg-white text-gray-800`
+export const chipTightOn = `${chipTightBase} border-indigo-600 bg-indigo-600 text-white`
+
 export const cardClass = 'min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm'
 export const labelClass = 'mb-1 block text-sm font-semibold text-gray-700'
