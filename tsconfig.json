@@ -15,7 +15,8 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "types": [
-      "vite/client"
+      "vite/client",
+      "vite-plugin-pwa/client"
     ],
     "jsx": "react-jsx"
   },
