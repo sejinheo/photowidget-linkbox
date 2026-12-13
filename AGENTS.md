@@ -21,4 +21,5 @@
 
 ## 설치 허용 목록 (이 밖의 패키지는 먼저 묻는다)
 react, react-dom, react-router, @vitejs/plugin-react, @types/react, @types/react-dom, tailwindcss, @tailwindcss/vite, idb, vite-plugin-pwa, fake-indexeddb, jsdom, @testing-library/react, @testing-library/user-event, @testing-library/jest-dom, eslint, typescript-eslint, eslint-plugin-react-hooks
+- 사용자 허락(M1 시작 때): vite-plugin-pwa가 필요로 하는 workbox-build, workbox-window는 M4에서 같이 설치해도 된다. 자동으로 같이 깔린 @testing-library/dom도 허락한다.
 - 이미 설치됨: vite, typescript, vitest. 버전이 서로 맞지 않으면 임의로 버전을 낮추거나 패키지를 바꾸지 말고 에러를 보여준 뒤 묻는다.
