@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { describeStorageError } from '../db/errors'
 import { getDefaultLinkStore, type LinkStore } from '../db/linkStore'
 import { friendNames } from '../lib/friends'
+import { LinkStoreContext } from './linkStoreContext'
 import type { LinkItem } from '../lib/types'
 
 interface State {
@@ -17,7 +18,9 @@ interface State {
  * 저장소 오류가 나면 던지지 않고 `error`에 문구를 채운다.
  * 추가·수정·삭제 함수는 오류가 났을 때 undefined를 돌려준다(updateLink의 null은 "없는 항목").
  */
-export function useLinks(store: LinkStore = getDefaultLinkStore()) {
+export function useLinks(storeArg?: LinkStore) {
+  const contextStore = useContext(LinkStoreContext)
+  const store = storeArg ?? contextStore ?? getDefaultLinkStore()
   const [state, setState] = useState<State>({ links: [], loading: true, error: null })
   const mounted = useRef(false)
 
@@ -74,7 +77,15 @@ export function useLinks(store: LinkStore = getDefaultLinkStore()) {
     (...args: Parameters<LinkStore['deleteLink']>) => mutate(() => store.deleteLink(...args)),
     [mutate, store],
   )
-  const clearLinks = useCallback(() => mutate(() => store.clearLinks()), [mutate, store])
+  /** 모두 지웠으면 true, 저장소 오류면 undefined */
+  const clearLinks = useCallback(
+    () =>
+      mutate(async () => {
+        await store.clearLinks()
+        return true as const
+      }),
+    [mutate, store],
+  )
   const importBackup = useCallback(
     (...args: Parameters<LinkStore['importBackup']>) => mutate(() => store.importBackup(...args)),
     [mutate, store],

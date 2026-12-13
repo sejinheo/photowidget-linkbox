@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+@layer base {
+  /* 긴 링크가 화면 밖으로 밀어내지 않게 한다 */
+  body {
+    overflow-wrap: anywhere;
+  }
+}
